@@ -69,6 +69,7 @@ class arasBot extends TelegramBot {
     });
   }
 
+  // fungsi menampilkan saham 
   getMarket() {
     this.onText(/^!Market$/, (data) => {
       const options = {

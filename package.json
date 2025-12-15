@@ -1,0 +1,22 @@
+{
+  "name": "arasbot",
+  "version": "1.0.0",
+  "description": "arasbot is learning",
+  "main": "main.js",
+  "scripts": {
+    "dev": "nodemon main.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "bot",
+    "arasbot",
+    "telegram",
+    "bot"
+  ],
+  "author": "aras sigma",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "node-telegram-bot-api": "^0.66.0"
+  }
+}

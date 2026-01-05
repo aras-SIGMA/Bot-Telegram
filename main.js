@@ -7,10 +7,22 @@ const option = {
 };
 
 // untuk memanggil fungsi yang ada di arasBot
+console.log("Running ArasBot...");
+
 const ArasBot = new arasBot(token, option);
-ArasBot.getSticker(); 
-ArasBot.getHalo();
-ArasBot.getFollow();
-ArasBot.getQuote();
-ArasBot.getNews();
-ArasBot.getMarket();
+
+const main = () => {
+  console.log("Checking feature...");
+
+  ArasBot.getSticker();
+  ArasBot.getHalo();
+  ArasBot.getFollow();
+  ArasBot.getQuote();
+  ArasBot.getNews();
+  ArasBot.getMarket();
+  ArasBot.getHelp();
+  console.log("feature ready");
+};
+
+main();
+console.log("Bot is ready now");

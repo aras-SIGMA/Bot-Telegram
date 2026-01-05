@@ -1,34 +1,55 @@
 const TelegramBot = require("node-telegram-bot-api");
+const commands = require("../libs/commands");
+const {helpText} = require("../libs/constant")
 
 class arasBot extends TelegramBot {
   constructor(token, options) {
     super(token, options);
+    this.on("message", (data) => {
+      console.log(`invalid command execute by => ${data.from.first_name} => ${data.text}`
+      );
+      
+      const IsInCommand = Object.values(commands).some((keyword) =>
+        keyword.test(data.text)
+      );
+      if (!IsInCommand) {
+        this.sendMessage(data.from.id, "Mohon maaf command tidak tersedia!!");
+      }
+    });
   }
 
   // fungsi respon stiker
   getSticker() {
     this.on("sticker", (data) => {
+      console.log("Fitur Sticker digunakan oleh => ", data.from.first_name);
+
       this.sendMessage(data.from.id, data.sticker.emoji);
     });
   }
 
   // fungsi respon Halo
   getHalo() {
-    this.onText(/^!Halo$/, (data) => {
+    this.onText(commands.halo, (data) => {
+      console.log("Fitur Halo digunakan oleh => ", data.from.first_name);
+
       this.sendMessage(data.from.id, "Halo juga!");
     });
   }
 
   // Fungsi ambil kata user
   getFollow() {
-    this.onText(/^!Follow (.+)/, (data, after) => {
-      this.sendMessage(data.from.id, `Kata-kata yang kamu ikuti: ${after[1]}`);
+    this.onText(commands.follow, (data, match) => {
+      console.log("Fitur Follow digunakan oleh => ", data.from.first_name);
+
+      this.sendMessage(data.from.id, `Kata-kata yang kamu ikuti: ${match[1]}`);
     });
   }
 
   // fungsi tampilkan Kutipan
   getQuote() {
-    this.onText(/^!Quote$/, async (data) => {
+    this.onText(commands.quote, async (data) => {
+      console.log("Fitur Quote digunakan oleh => ", data.from.first_name);
+
       const quoteEndpoint = "https://api.kanye.rest/";
       try {
         const apicall = await fetch(quoteEndpoint);
@@ -44,7 +65,9 @@ class arasBot extends TelegramBot {
 
   // fungsi tampilkan Berita
   getNews() {
-    this.onText(/^!News$/, async (data) => {
+    this.onText(commands.news, async (data) => {
+      console.log("Fitur News digunakan oleh => " + data.from.first_name);
+
       const newsEndpoint = "https://jakpost.vercel.app/api/category/indonesia";
       this.sendMessage(data.from.id, "Mohon tunggu sebentar...");
       try {
@@ -69,9 +92,10 @@ class arasBot extends TelegramBot {
     });
   }
 
-  // fungsi menampilkan saham 
+  // fungsi menampilkan saham
   getMarket() {
-    this.onText(/^!Market$/, (data) => {
+    this.onText(commands.market, (data) => {
+      console.log("Fitur Market digunakan oleh => ", data.from.first_name);
       const options = {
         reply_markup: {
           inline_keyboard: [
@@ -120,6 +144,15 @@ class arasBot extends TelegramBot {
         this.answerCallbackQuery(query.id);
       }
     });
+  }
+
+  getHelp() {
+    this.onText(commands.help, async (data) => {
+     console.log("Fitur Help digunakan oleh => ", data.from.first_name);
+      
+      const botProfile = await this.getMe()
+      this.sendMessage(data.from.id, helpText(botProfile.username))
+    })
   }
 }
 module.exports = arasBot;

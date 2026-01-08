@@ -1,19 +1,38 @@
 const TelegramBot = require("node-telegram-bot-api");
 const commands = require("../libs/commands");
-const {helpText} = require("../libs/constant")
+const { helpText, InvalidCommand } = require("../libs/constant");
 
 class arasBot extends TelegramBot {
   constructor(token, options) {
     super(token, options);
     this.on("message", (data) => {
-      console.log(`invalid command execute by => ${data.from.first_name} => ${data.text}`
+      console.log(
+        `invalid command execute by => ${data.from.first_name} => ${data.text}`
       );
-      
+
       const IsInCommand = Object.values(commands).some((keyword) =>
         keyword.test(data.text)
       );
       if (!IsInCommand) {
-        this.sendMessage(data.from.id, "Mohon maaf command tidak tersedia!!");
+        this.sendMessage(data.from.id, InvalidCommand, {
+          reply_markup: {
+            inline_keyboard: [
+              [
+                {
+                  text: "Panduan Pengguna",
+                  callback_data: "go_to_help",
+                },
+              ],
+            ],
+          },
+        });
+      }
+    });
+    this.on("callback_query", (callback) => {
+      const callbackName = callback.data;
+      if (callbackName === "go_to_help") {
+        this.sendMessage(callback.from.id, helpText);
+        this.answerCallbackQuery(callback.id);
       }
     });
   }
@@ -21,7 +40,7 @@ class arasBot extends TelegramBot {
   // fungsi respon stiker
   getSticker() {
     this.on("sticker", (data) => {
-      console.log("Fitur Sticker digunakan oleh => ", data.from.first_name);
+      console.log("Fitur Sticker digunakan oleh => " + data.from.first_name);
 
       this.sendMessage(data.from.id, data.sticker.emoji);
     });
@@ -30,7 +49,7 @@ class arasBot extends TelegramBot {
   // fungsi respon Halo
   getHalo() {
     this.onText(commands.halo, (data) => {
-      console.log("Fitur Halo digunakan oleh => ", data.from.first_name);
+      console.log("Fitur Halo digunakan oleh => " + data.from.first_name);
 
       this.sendMessage(data.from.id, "Halo juga!");
     });
@@ -39,7 +58,7 @@ class arasBot extends TelegramBot {
   // Fungsi ambil kata user
   getFollow() {
     this.onText(commands.follow, (data, match) => {
-      console.log("Fitur Follow digunakan oleh => ", data.from.first_name);
+      console.log("Fitur Follow digunakan oleh => " + data.from.first_name);
 
       this.sendMessage(data.from.id, `Kata-kata yang kamu ikuti: ${match[1]}`);
     });
@@ -48,7 +67,7 @@ class arasBot extends TelegramBot {
   // fungsi tampilkan Kutipan
   getQuote() {
     this.onText(commands.quote, async (data) => {
-      console.log("Fitur Quote digunakan oleh => ", data.from.first_name);
+      console.log("Fitur Quote digunakan oleh => " + data.from.first_name);
 
       const quoteEndpoint = "https://api.kanye.rest/";
       try {
@@ -95,7 +114,7 @@ class arasBot extends TelegramBot {
   // fungsi menampilkan saham
   getMarket() {
     this.onText(commands.market, (data) => {
-      console.log("Fitur Market digunakan oleh => ", data.from.first_name);
+      console.log("Fitur Market digunakan oleh => " + data.from.first_name);
       const options = {
         reply_markup: {
           inline_keyboard: [
@@ -148,11 +167,10 @@ class arasBot extends TelegramBot {
 
   getHelp() {
     this.onText(commands.help, async (data) => {
-     console.log("Fitur Help digunakan oleh => ", data.from.first_name);
-      
-      const botProfile = await this.getMe()
-      this.sendMessage(data.from.id, helpText(botProfile.username))
-    })
+      console.log("Fitur Help digunakan oleh => " + data.from.first_name);
+
+      this.sendMessage(data.from.id, helpText);
+    });
   }
 }
 module.exports = arasBot;

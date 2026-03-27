@@ -92,9 +92,9 @@ class arasBot extends TelegramBot {
       try {
         const apiCall = await fetch(newsEndpoint);
         const response = await apiCall.json();
-        const maxNews = 1;
+        const maxNews = 2;
 
-        for (let i = 0; i < maxNews; i++) {
+        for (let i = 0; i <= maxNews; i++) {
           const news = response.posts[i];
           const { title, image, headline } = news;
           this.sendPhoto(data.from.id, image, {
